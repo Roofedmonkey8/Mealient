@@ -18,6 +18,7 @@ import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeSummaryResponse
 import gq.kirmanak.mealient.datasource.models.UpdateRecipeRequest
 import gq.kirmanak.mealient.datastore.recipe.AddRecipeDraft
+import kotlinx.datetime.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
@@ -65,7 +66,7 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
             name = recipeSummaryInfo.name,
             slug = recipeSummaryInfo.slug,
             description = recipeSummaryInfo.description,
-            dateAdded = recipeSummaryInfo.dateAdded,
+            dateAdded = recipeSummaryInfo.dateAdded ?: LocalDate.fromEpochDays(0),
             imageId = recipeSummaryInfo.remoteId,
             isFavorite = isFavorite,
         )

@@ -11,9 +11,9 @@ import gq.kirmanak.mealient.datasource_test.PORRIDGE_UPDATE_RECIPE_REQUEST
 import gq.kirmanak.mealient.datasource_test.RECIPE_SUMMARY_PORRIDGE
 import gq.kirmanak.mealient.model_mapper.ModelMapper
 import gq.kirmanak.mealient.model_mapper.ModelMapperImpl
-import gq.kirmanak.mealient.test.AuthImplTestData.FAVORITE_RECIPES_LIST
 import gq.kirmanak.mealient.test.AuthImplTestData.TEST_TOKEN
 import gq.kirmanak.mealient.test.AuthImplTestData.USER_INFO
+import gq.kirmanak.mealient.test.AuthImplTestData.USER_RATINGS
 import gq.kirmanak.mealient.test.BaseUnitTest
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -126,13 +126,8 @@ class MealieDataSourceWrapperTest : BaseUnitTest() {
     }
 
     @Test
-    fun `when get favorite recipes expect correct call`() = runTest {
-        subject.getFavoriteRecipes()
-        coVerify { dataSource.requestUserInfo() }
-    }
-
-    @Test
-    fun `when get favorite recipes expect correct result`() = runTest {
-        assertThat(subject.getFavoriteRecipes()).isEqualTo(FAVORITE_RECIPES_LIST)
+    fun `when get favorite recipes expect only ids of favorites`() = runTest {
+        coEvery { dataSource.getSelfRatings() } returns USER_RATINGS
+        assertThat(subject.getFavoriteRecipeIds()).containsExactly("1", "3").inOrder()
     }
 }

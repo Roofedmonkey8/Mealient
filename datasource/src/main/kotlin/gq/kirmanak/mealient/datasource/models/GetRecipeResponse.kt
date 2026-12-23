@@ -10,13 +10,48 @@ data class GetRecipeResponse(
     @SerialName("recipeYield") val recipeYield: String = "",
     @SerialName("recipeIngredient") val ingredients: List<GetRecipeIngredientResponse> = emptyList(),
     @SerialName("recipeInstructions") val instructions: List<GetRecipeInstructionResponse> = emptyList(),
-    //@SerialName("settings") val settings: GetRecipeSettingsResponse? = null,
+    @SerialName("slug") val slug: String = "",
+    @SerialName("recipeServings") val recipeServings: Double = 0.0,
+    @SerialName("recipeYieldQuantity") val recipeYieldQuantity: Double = 0.0,
+    @SerialName("totalTime") val totalTime: String? = null,
+    @SerialName("prepTime") val prepTime: String? = null,
+    @SerialName("performTime") val performTime: String? = null,
+    @SerialName("rating") val rating: Double? = null,
+    @SerialName("orgURL") val originalUrl: String? = null,
+    @SerialName("recipeCategory") val categories: List<GetOrganizerResponse> = emptyList(),
+    @SerialName("tags") val tags: List<GetOrganizerResponse> = emptyList(),
+    @SerialName("tools") val tools: List<GetOrganizerResponse> = emptyList(),
+    @SerialName("notes") val notes: List<GetRecipeNoteResponse> = emptyList(),
+    @SerialName("nutrition") val nutrition: GetRecipeNutritionResponse? = null,
+    @SerialName("settings") val settings: GetRecipeSettingsResponse? = null,
 )
 
-/*@Serializable
+@Serializable
 data class GetRecipeSettingsResponse(
-    @SerialName("disableAmount") val disableAmount: Boolean,
-)*/
+    @SerialName("showNutrition") val showNutrition: Boolean = false,
+    @SerialName("disableComments") val disableComments: Boolean = true,
+)
+
+@Serializable
+data class GetRecipeNoteResponse(
+    @SerialName("title") val title: String = "",
+    @SerialName("text") val text: String = "",
+)
+
+@Serializable
+data class GetRecipeNutritionResponse(
+    @SerialName("calories") val calories: String? = null,
+    @SerialName("carbohydrateContent") val carbohydrates: String? = null,
+    @SerialName("cholesterolContent") val cholesterol: String? = null,
+    @SerialName("fatContent") val fat: String? = null,
+    @SerialName("fiberContent") val fiber: String? = null,
+    @SerialName("proteinContent") val protein: String? = null,
+    @SerialName("saturatedFatContent") val saturatedFat: String? = null,
+    @SerialName("sodiumContent") val sodium: String? = null,
+    @SerialName("sugarContent") val sugar: String? = null,
+    @SerialName("transFatContent") val transFat: String? = null,
+    @SerialName("unsaturatedFatContent") val unsaturatedFat: String? = null,
+)
 
 @Serializable
 data class GetRecipeIngredientResponse(
@@ -41,5 +76,5 @@ data class GetRecipeInstructionResponse(
 
 @Serializable
 data class GetRecipeInstructionIngredientReference(
-    @SerialName("referenceId") val referenceId: String,
+    @SerialName("referenceId") val referenceId: String? = null,
 )

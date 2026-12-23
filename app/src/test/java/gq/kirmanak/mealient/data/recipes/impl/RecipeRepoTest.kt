@@ -13,8 +13,10 @@ import gq.kirmanak.mealient.database.FULL_CAKE_INFO_ENTITY
 import gq.kirmanak.mealient.database.MIX_BREAD_RECIPE_INGREDIENT_INSTRUCTION_ENTITY
 import gq.kirmanak.mealient.database.MIX_CAKE_RECIPE_INSTRUCTION_ENTITY
 import gq.kirmanak.mealient.database.MIX_SUGAR_RECIPE_INGREDIENT_INSTRUCTION_ENTITY
+import gq.kirmanak.mealient.database.PORRIDGE_RECIPE_SUMMARY_ENTITY
 import gq.kirmanak.mealient.database.recipe.RecipeStorage
 import gq.kirmanak.mealient.datasource.NetworkError.Unauthorized
+import gq.kirmanak.mealient.datasource.models.GetRecipeInstructionIngredientReference
 import gq.kirmanak.mealient.datasource_test.CAKE_RECIPE_RESPONSE
 import gq.kirmanak.mealient.model_mapper.ModelMapper
 import gq.kirmanak.mealient.model_mapper.ModelMapperImpl
@@ -92,6 +94,23 @@ class RecipeRepoTest : BaseUnitTest() {
     }
 
     @Test
+    fun `when refreshRecipeInfo with unknown ingredient reference expect it's skipped`() = runTest {
+        val instructions = CAKE_RECIPE_RESPONSE.instructions.map {
+            it.copy(
+                ingredientReferences = listOf(
+                    GetRecipeInstructionIngredientReference("unknown"),
+                    GetRecipeInstructionIngredientReference(null),
+                )
+            )
+        }
+        coEvery {
+            dataSource.requestRecipe(eq("cake"))
+        } returns CAKE_RECIPE_RESPONSE.copy(instructions = instructions)
+        subject.refreshRecipeInfo("cake")
+        coVerify { storage.saveRecipeInfo(any(), any(), any(), eq(emptyList())) }
+    }
+
+    @Test
     fun `when clearLocalData expect call to storage`() = runTest {
         subject.clearLocalData()
         coVerify { storage.clearAllLocalData() }
@@ -105,24 +124,24 @@ class RecipeRepoTest : BaseUnitTest() {
 
     @Test
     fun `when remove favorite recipe expect correct sequence`() = runTest {
-        coEvery { dataSource.getFavoriteRecipes() } returns listOf("porridge")
-        subject.updateIsRecipeFavorite("cake", false)
+        coEvery { dataSource.getFavoriteRecipeIds() } returns listOf("2")
+        subject.updateIsRecipeFavorite(CAKE_RECIPE_SUMMARY_ENTITY, false)
         coVerify {
             dataSource.updateIsRecipeFavorite(eq("cake"), eq(false))
-            dataSource.getFavoriteRecipes()
-            storage.updateFavoriteRecipes(eq(listOf("porridge")))
+            dataSource.getFavoriteRecipeIds()
+            storage.updateFavoriteRecipes(eq(listOf("2")))
             pagingSourceFactory.invalidate()
         }
     }
 
     @Test
     fun `when add favorite recipe expect correct sequence`() = runTest {
-        coEvery { dataSource.getFavoriteRecipes() } returns listOf("porridge", "cake")
-        subject.updateIsRecipeFavorite("porridge", true)
+        coEvery { dataSource.getFavoriteRecipeIds() } returns listOf("2", "1")
+        subject.updateIsRecipeFavorite(PORRIDGE_RECIPE_SUMMARY_ENTITY, true)
         coVerify {
             dataSource.updateIsRecipeFavorite(eq("porridge"), eq(true))
-            dataSource.getFavoriteRecipes()
-            storage.updateFavoriteRecipes(eq(listOf("porridge", "cake")))
+            dataSource.getFavoriteRecipeIds()
+            storage.updateFavoriteRecipes(eq(listOf("2", "1")))
             pagingSourceFactory.invalidate()
         }
     }
@@ -132,8 +151,8 @@ class RecipeRepoTest : BaseUnitTest() {
         coEvery {
             dataSource.updateIsRecipeFavorite(any(), any())
         } throws Unauthorized(IOException())
-        subject.updateIsRecipeFavorite("porridge", true)
-        coVerify(inverse = true) { dataSource.getFavoriteRecipes() }
+        subject.updateIsRecipeFavorite(PORRIDGE_RECIPE_SUMMARY_ENTITY, true)
+        coVerify(inverse = true) { dataSource.getFavoriteRecipeIds() }
     }
 
     @Test

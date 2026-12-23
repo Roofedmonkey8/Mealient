@@ -54,14 +54,20 @@ class RecipeRepoImpl @Inject constructor(
             val instructions = recipe.instructions.map {
                 modelMapper.toRecipeInstructionEntity(it, entity.remoteId)
             }
+            // The server keeps references to ingredients which were removed from the recipe.
+            // Saving them would violate the foreign key constraint.
+            val ingredientIds = ingredients.map { it.id }.toSet()
             val ingredientToInstruction = recipe.instructions.flatMap { instruction ->
-                instruction.ingredientReferences.map { ingredientReference ->
-                    RecipeIngredientToInstructionEntity(
-                        recipeId = entity.remoteId,
-                        ingredientId = ingredientReference.referenceId,
-                        instructionId = instruction.id,
-                    )
-                }
+                instruction.ingredientReferences
+                    .mapNotNull { it.referenceId }
+                    .filter { it in ingredientIds }
+                    .map { ingredientId ->
+                        RecipeIngredientToInstructionEntity(
+                            recipeId = entity.remoteId,
+                            ingredientId = ingredientId,
+                            instructionId = instruction.id,
+                        )
+                    }
             }
             storage.saveRecipeInfo(entity, ingredients, instructions, ingredientToInstruction)
         }.onFailure {
@@ -91,15 +97,15 @@ class RecipeRepoImpl @Inject constructor(
     }
 
     override suspend fun updateIsRecipeFavorite(
-        recipeSlug: String,
+        entity: RecipeSummaryEntity,
         isFavorite: Boolean,
     ): Result<Boolean> = runCatchingExceptCancel {
-        logger.v { "updateIsRecipeFavorite() called with: recipeSlug = $recipeSlug, isFavorite = $isFavorite" }
-        dataSource.updateIsRecipeFavorite(recipeSlug, isFavorite)
-        val favorites = dataSource.getFavoriteRecipes()
+        logger.v { "updateIsRecipeFavorite() called with: entity = $entity, isFavorite = $isFavorite" }
+        dataSource.updateIsRecipeFavorite(entity.slug, isFavorite)
+        val favorites = dataSource.getFavoriteRecipeIds()
         storage.updateFavoriteRecipes(favorites)
         pagingSourceFactory.invalidate()
-        favorites.contains(recipeSlug)
+        favorites.contains(entity.remoteId)
     }.onFailure {
         logger.e(it) { "Can't update recipe's is favorite status" }
     }

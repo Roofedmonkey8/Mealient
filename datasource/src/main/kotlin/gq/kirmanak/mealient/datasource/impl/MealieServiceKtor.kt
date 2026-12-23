@@ -2,12 +2,22 @@ package gq.kirmanak.mealient.datasource.impl
 
 import gq.kirmanak.mealient.datasource.MealieService
 import gq.kirmanak.mealient.datasource.ServerUrlProvider
+import gq.kirmanak.mealient.datasource.models.AddRecipeToShoppingListRequest
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenRequest
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenResponse
+import gq.kirmanak.mealient.datasource.models.CreateMealPlanRequest
+import gq.kirmanak.mealient.datasource.models.CreateRandomMealPlanRequest
+import gq.kirmanak.mealient.datasource.models.CreateRecipeCommentRequest
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListItemRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListRequest
+import gq.kirmanak.mealient.datasource.models.DuplicateRecipeRequest
+import gq.kirmanak.mealient.datasource.models.GetCookbooksResponse
 import gq.kirmanak.mealient.datasource.models.GetFoodsResponse
+import gq.kirmanak.mealient.datasource.models.GetMealPlanResponse
+import gq.kirmanak.mealient.datasource.models.GetMealPlansResponse
+import gq.kirmanak.mealient.datasource.models.GetOrganizersResponse
+import gq.kirmanak.mealient.datasource.models.GetRecipeCommentResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipesResponse
 import gq.kirmanak.mealient.datasource.models.GetShoppingListResponse
@@ -15,7 +25,12 @@ import gq.kirmanak.mealient.datasource.models.GetShoppingListsResponse
 import gq.kirmanak.mealient.datasource.models.GetTokenResponse
 import gq.kirmanak.mealient.datasource.models.GetUnitsResponse
 import gq.kirmanak.mealient.datasource.models.GetUserInfoResponse
+import gq.kirmanak.mealient.datasource.models.GetUserRatingsResponse
+import gq.kirmanak.mealient.datasource.models.OrganizerType
 import gq.kirmanak.mealient.datasource.models.ParseRecipeURLRequest
+import gq.kirmanak.mealient.datasource.models.RecipeQuery
+import gq.kirmanak.mealient.datasource.models.SetRatingRequest
+import gq.kirmanak.mealient.datasource.models.UpdateLastMadeRequest
 import gq.kirmanak.mealient.datasource.models.UpdateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.VersionResponse
 import io.ktor.client.HttpClient
@@ -34,6 +49,7 @@ import io.ktor.http.contentType
 import io.ktor.http.parameters
 import io.ktor.http.path
 import io.ktor.http.takeFrom
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonElement
 import javax.inject.Inject
 import javax.inject.Provider
@@ -83,11 +99,20 @@ internal class MealieServiceKtor @Inject constructor(
         }.body()
     }
 
-    override suspend fun getRecipeSummary(page: Int, perPage: Int): GetRecipesResponse {
+    override suspend fun getRecipeSummary(
+        page: Int,
+        perPage: Int,
+        query: RecipeQuery,
+    ): GetRecipesResponse {
         return httpClient.get {
             endpoint("/api/recipes") {
                 parameters.append("page", page.toString())
                 parameters.append("perPage", perPage.toString())
+                query.search?.let { parameters.append("search", it) }
+                query.cookbook?.let { parameters.append("cookbook", it) }
+                parameters.appendAll("categories", query.categories)
+                parameters.appendAll("tags", query.tags)
+                parameters.appendAll("tools", query.tools)
             }
         }.body()
     }
@@ -223,6 +248,117 @@ internal class MealieServiceKtor @Inject constructor(
         return httpClient.get {
             endpoint("/api/households/shopping/lists/$id")
         }.body()
+    }
+
+    override suspend fun getSelfRatings(): GetUserRatingsResponse {
+        return httpClient.get {
+            endpoint("/api/users/self/ratings")
+        }.body()
+    }
+
+    override suspend fun setRating(userId: String, recipeSlug: String, request: SetRatingRequest) {
+        httpClient.post {
+            endpoint("/api/users/$userId/ratings/$recipeSlug")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
+    override suspend fun getRecipeComments(slug: String): List<GetRecipeCommentResponse> {
+        return httpClient.get {
+            endpoint("/api/recipes/$slug/comments")
+        }.body()
+    }
+
+    override suspend fun createRecipeComment(request: CreateRecipeCommentRequest): GetRecipeCommentResponse {
+        return httpClient.post {
+            endpoint("/api/comments")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun deleteRecipeComment(id: String) {
+        httpClient.delete {
+            endpoint("/api/comments/$id")
+        }
+    }
+
+    override suspend fun duplicateRecipe(slug: String, request: DuplicateRecipeRequest): GetRecipeResponse {
+        return httpClient.post {
+            endpoint("/api/recipes/$slug/duplicate")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun updateLastMade(slug: String, request: UpdateLastMadeRequest) {
+        httpClient.patch {
+            endpoint("/api/recipes/$slug/last-made")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
+    override suspend fun getMealPlans(startDate: LocalDate, endDate: LocalDate): GetMealPlansResponse {
+        return httpClient.get {
+            endpoint("/api/households/mealplans") {
+                parameters.append("start_date", startDate.toString())
+                parameters.append("end_date", endDate.toString())
+                parameters.append("include_week_entries", "true")
+                parameters.append("perPage", "-1")
+            }
+        }.body()
+    }
+
+    override suspend fun createMealPlan(request: CreateMealPlanRequest): GetMealPlanResponse {
+        return httpClient.post {
+            endpoint("/api/households/mealplans")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun createRandomMealPlan(request: CreateRandomMealPlanRequest): GetMealPlanResponse {
+        return httpClient.post {
+            endpoint("/api/households/mealplans/random")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun deleteMealPlan(id: Int) {
+        httpClient.delete {
+            endpoint("/api/households/mealplans/$id")
+        }
+    }
+
+    override suspend fun getCookbooks(): GetCookbooksResponse {
+        return httpClient.get {
+            endpoint("/api/households/cookbooks") {
+                parameters.append("perPage", "-1")
+                parameters.append("orderBy", "position")
+                parameters.append("orderDirection", "asc")
+            }
+        }.body()
+    }
+
+    override suspend fun getOrganizers(type: OrganizerType): GetOrganizersResponse {
+        return httpClient.get {
+            endpoint("/api/organizers/${type.path}") {
+                parameters.append("perPage", "-1")
+                parameters.append("orderBy", "name")
+                parameters.append("orderDirection", "asc")
+            }
+        }.body()
+    }
+
+    override suspend fun addRecipesToShoppingList(listId: String, request: List<AddRecipeToShoppingListRequest>) {
+        httpClient.post {
+            endpoint("/api/households/shopping/lists/$listId/recipe")
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
     }
 
     private suspend fun HttpRequestBuilder.endpoint(

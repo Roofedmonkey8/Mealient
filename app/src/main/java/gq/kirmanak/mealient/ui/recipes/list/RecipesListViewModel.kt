@@ -76,7 +76,7 @@ internal class RecipesListViewModel @Inject constructor(
         logger.v { "onFavoriteIconClick() called with: recipeSummaryEntity = $recipeSummaryEntity" }
         viewModelScope.launch {
             val result = recipeRepo.updateIsRecipeFavorite(
-                recipeSlug = recipeSummaryEntity.slug,
+                entity = recipeSummaryEntity,
                 isFavorite = recipeSummaryEntity.isFavorite.not(),
             )
             val snackbar = result.fold(

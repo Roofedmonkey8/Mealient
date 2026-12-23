@@ -4,13 +4,23 @@ import gq.kirmanak.mealient.datasource.MealieDataSource
 import gq.kirmanak.mealient.datasource.MealieService
 import gq.kirmanak.mealient.datasource.NetworkError
 import gq.kirmanak.mealient.datasource.NetworkRequestWrapper
+import gq.kirmanak.mealient.datasource.models.AddRecipeToShoppingListRequest
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenRequest
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenResponse
+import gq.kirmanak.mealient.datasource.models.CreateMealPlanRequest
+import gq.kirmanak.mealient.datasource.models.CreateRandomMealPlanRequest
+import gq.kirmanak.mealient.datasource.models.CreateRecipeCommentRequest
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListItemRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListRequest
+import gq.kirmanak.mealient.datasource.models.DuplicateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.ErrorDetail
+import gq.kirmanak.mealient.datasource.models.GetCookbooksResponse
 import gq.kirmanak.mealient.datasource.models.GetFoodsResponse
+import gq.kirmanak.mealient.datasource.models.GetMealPlanResponse
+import gq.kirmanak.mealient.datasource.models.GetMealPlansResponse
+import gq.kirmanak.mealient.datasource.models.GetOrganizersResponse
+import gq.kirmanak.mealient.datasource.models.GetRecipeCommentResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeSummaryResponse
 import gq.kirmanak.mealient.datasource.models.GetShoppingListItemResponse
@@ -18,12 +28,18 @@ import gq.kirmanak.mealient.datasource.models.GetShoppingListResponse
 import gq.kirmanak.mealient.datasource.models.GetShoppingListsResponse
 import gq.kirmanak.mealient.datasource.models.GetUnitsResponse
 import gq.kirmanak.mealient.datasource.models.GetUserInfoResponse
+import gq.kirmanak.mealient.datasource.models.GetUserRatingsResponse
+import gq.kirmanak.mealient.datasource.models.OrganizerType
 import gq.kirmanak.mealient.datasource.models.ParseRecipeURLRequest
+import gq.kirmanak.mealient.datasource.models.RecipeQuery
+import gq.kirmanak.mealient.datasource.models.SetRatingRequest
+import gq.kirmanak.mealient.datasource.models.UpdateLastMadeRequest
 import gq.kirmanak.mealient.datasource.models.UpdateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.VersionResponse
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -82,10 +98,11 @@ internal class MealieDataSourceImpl @Inject constructor(
     override suspend fun requestRecipes(
         page: Int,
         perPage: Int,
+        query: RecipeQuery,
     ): List<GetRecipeSummaryResponse> = networkRequestWrapper.makeCallAndHandleUnauthorized(
-        block = { service.getRecipeSummary(page, perPage) },
+        block = { service.getRecipeSummary(page, perPage, query) },
         logMethod = { "requestRecipes" },
-        logParameters = { "page = $page, perPage = $perPage" }
+        logParameters = { "page = $page, perPage = $perPage, query = $query" }
     ).items
 
     override suspend fun requestRecipeInfo(
@@ -271,4 +288,100 @@ internal class MealieDataSourceImpl @Inject constructor(
         }.let(::JsonObject)
         updateShoppingList(id, updatedItem)
     }
+
+    override suspend fun getSelfRatings(): GetUserRatingsResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getSelfRatings() },
+            logMethod = { "getSelfRatings" },
+        )
+
+    override suspend fun setRating(userId: String, recipeSlug: String, request: SetRatingRequest): Unit =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.setRating(userId, recipeSlug, request) },
+            logMethod = { "setRating" },
+            logParameters = { "userId = $userId, recipeSlug = $recipeSlug, request = $request" },
+        )
+
+    override suspend fun getRecipeComments(slug: String): List<GetRecipeCommentResponse> =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getRecipeComments(slug) },
+            logMethod = { "getRecipeComments" },
+            logParameters = { "slug = $slug" },
+        )
+
+    override suspend fun createRecipeComment(request: CreateRecipeCommentRequest): GetRecipeCommentResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.createRecipeComment(request) },
+            logMethod = { "createRecipeComment" },
+            logParameters = { "request = $request" },
+        )
+
+    override suspend fun deleteRecipeComment(id: String): Unit =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.deleteRecipeComment(id) },
+            logMethod = { "deleteRecipeComment" },
+            logParameters = { "id = $id" },
+        )
+
+    override suspend fun duplicateRecipe(slug: String, request: DuplicateRecipeRequest): GetRecipeResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.duplicateRecipe(slug, request) },
+            logMethod = { "duplicateRecipe" },
+            logParameters = { "slug = $slug, request = $request" },
+        )
+
+    override suspend fun updateLastMade(slug: String, request: UpdateLastMadeRequest): Unit =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.updateLastMade(slug, request) },
+            logMethod = { "updateLastMade" },
+            logParameters = { "slug = $slug, request = $request" },
+        )
+
+    override suspend fun getMealPlans(startDate: LocalDate, endDate: LocalDate): GetMealPlansResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getMealPlans(startDate, endDate) },
+            logMethod = { "getMealPlans" },
+            logParameters = { "startDate = $startDate, endDate = $endDate" },
+        )
+
+    override suspend fun createMealPlan(request: CreateMealPlanRequest): GetMealPlanResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.createMealPlan(request) },
+            logMethod = { "createMealPlan" },
+            logParameters = { "request = $request" },
+        )
+
+    override suspend fun createRandomMealPlan(request: CreateRandomMealPlanRequest): GetMealPlanResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.createRandomMealPlan(request) },
+            logMethod = { "createRandomMealPlan" },
+            logParameters = { "request = $request" },
+        )
+
+    override suspend fun deleteMealPlan(id: Int): Unit =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.deleteMealPlan(id) },
+            logMethod = { "deleteMealPlan" },
+            logParameters = { "id = $id" },
+        )
+
+    override suspend fun getCookbooks(): GetCookbooksResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getCookbooks() },
+            logMethod = { "getCookbooks" },
+        )
+
+    override suspend fun getOrganizers(type: OrganizerType): GetOrganizersResponse =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getOrganizers(type) },
+            logMethod = { "getOrganizers" },
+            logParameters = { "type = $type" },
+        )
+
+    override suspend fun addRecipesToShoppingList(listId: String, request: List<AddRecipeToShoppingListRequest>): Unit =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.addRecipesToShoppingList(listId, request) },
+            logMethod = { "addRecipesToShoppingList" },
+            logParameters = { "listId = $listId, request = $request" },
+        )
 }

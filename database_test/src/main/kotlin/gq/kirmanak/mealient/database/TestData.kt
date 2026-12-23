@@ -60,7 +60,7 @@ val MIX_BREAD_RECIPE_INGREDIENT_INSTRUCTION_ENTITY = RecipeIngredientToInstructi
 val CAKE_RECIPE_ENTITY = RecipeEntity(
     remoteId = "1",
     recipeYield = "4 servings",
-    disableAmounts = true,
+    disableAmounts = false,
 )
 
 val CAKE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -72,8 +72,8 @@ val CAKE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     quantity = 1.0,
     display = "2 oz of white sugar",
     title = "Sugar",
-    isFood = false,
-    disableAmount = true,
+    isFood = true,
+    disableAmount = false,
 )
 
 val CAKE_BREAD_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -85,8 +85,8 @@ val CAKE_BREAD_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     quantity = 1.0,
     display = "2 oz of white bread",
     title = null,
-    isFood = false,
-    disableAmount = true,
+    isFood = true,
+    disableAmount = false,
 )
 
 val FULL_CAKE_INFO_ENTITY = RecipeWithSummaryAndIngredientsAndInstructions(
@@ -109,7 +109,7 @@ val FULL_CAKE_INFO_ENTITY = RecipeWithSummaryAndIngredientsAndInstructions(
 val PORRIDGE_RECIPE_ENTITY_FULL = RecipeEntity(
     remoteId = "2",
     recipeYield = "3 servings",
-    disableAmounts = true,
+    disableAmounts = false,
 )
 
 val PORRIDGE_MILK_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -121,8 +121,8 @@ val PORRIDGE_MILK_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     quantity = 1.0,
     display = "2 oz of white milk",
     title = null,
-    isFood = false,
-    disableAmount = true,
+    isFood = true,
+    disableAmount = false,
 )
 
 val PORRIDGE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -134,8 +134,8 @@ val PORRIDGE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     quantity = 1.0,
     display = "2 oz of white sugar",
     title = "Sugar",
-    isFood = false,
-    disableAmount = true,
+    isFood = true,
+    disableAmount = false,
 )
 
 val PORRIDGE_MIX_RECIPE_INSTRUCTION_ENTITY = RecipeInstructionEntity(
