@@ -19,6 +19,13 @@ data class RecipeDetails(
     val notes: List<RecipeNote> = emptyList(),
     val nutrition: Map<Nutrient, String> = emptyMap(),
     val areCommentsEnabled: Boolean = false,
+    val assets: List<RecipeAsset> = emptyList(),
+)
+
+@Serializable
+data class RecipeAsset(
+    val name: String,
+    val fileName: String,
 )
 
 @Serializable

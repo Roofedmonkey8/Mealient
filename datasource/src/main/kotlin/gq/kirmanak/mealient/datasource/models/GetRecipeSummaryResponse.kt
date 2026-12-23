@@ -11,4 +11,5 @@ data class GetRecipeSummaryResponse(
     @SerialName("slug") val slug: String,
     @SerialName("description") val description: String = "",
     @SerialName("dateAdded") val dateAdded: LocalDate? = null,
+    @SerialName("image") val imageVersion: String? = null,
 )

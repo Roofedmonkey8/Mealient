@@ -27,4 +27,5 @@ data class RecipeIngredientEntity(
     @ColumnInfo(name = "recipe_ingredient_title") val title: String?,
     @ColumnInfo(name = "recipe_ingredient_is_food") val isFood: Boolean,
     @ColumnInfo(name = "recipe_ingredient_disable_amount") val disableAmount: Boolean,
+    @ColumnInfo(name = "recipe_ingredient_format") val format: IngredientFormat? = null,
 )

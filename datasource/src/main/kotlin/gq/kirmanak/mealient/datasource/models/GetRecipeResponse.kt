@@ -14,11 +14,15 @@ data class GetRecipeResponse(
     @SerialName("slug") val slug: String = "",
     @SerialName("description") val description: String = "",
     @SerialName("dateAdded") val dateAdded: LocalDate? = null,
+    @SerialName("image") val imageVersion: String? = null,
     @SerialName("recipeServings") val recipeServings: Double = 0.0,
     @SerialName("recipeYieldQuantity") val recipeYieldQuantity: Double = 0.0,
     @SerialName("totalTime") val totalTime: String? = null,
+    @SerialName("totalTimeSeconds") val totalTimeSeconds: Int? = null,
     @SerialName("prepTime") val prepTime: String? = null,
+    @SerialName("prepTimeSeconds") val prepTimeSeconds: Int? = null,
     @SerialName("performTime") val performTime: String? = null,
+    @SerialName("performTimeSeconds") val performTimeSeconds: Int? = null,
     @SerialName("orgURL") val originalUrl: String? = null,
     @SerialName("recipeCategory") val categories: List<GetOrganizerResponse> = emptyList(),
     @SerialName("tags") val tags: List<GetOrganizerResponse> = emptyList(),
@@ -26,6 +30,13 @@ data class GetRecipeResponse(
     @SerialName("notes") val notes: List<GetRecipeNoteResponse> = emptyList(),
     @SerialName("nutrition") val nutrition: GetRecipeNutritionResponse? = null,
     @SerialName("settings") val settings: GetRecipeSettingsResponse? = null,
+    @SerialName("assets") val assets: List<GetRecipeAssetResponse> = emptyList(),
+)
+
+@Serializable
+data class GetRecipeAssetResponse(
+    @SerialName("name") val name: String,
+    @SerialName("fileName") val fileName: String? = null,
 )
 
 @Serializable

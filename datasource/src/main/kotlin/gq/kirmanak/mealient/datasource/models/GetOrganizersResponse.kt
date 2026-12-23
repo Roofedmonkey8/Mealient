@@ -18,7 +18,7 @@ data class GetOrganizerResponse(
     @SerialName("slug") val slug: String,
 )
 
-enum class OrganizerType(internal val path: String) {
+enum class OrganizerType(val path: String) {
     CATEGORY("categories"),
     TAG("tags"),
     TOOL("tools"),

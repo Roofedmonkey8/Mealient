@@ -46,6 +46,7 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
+import io.ktor.http.ParametersBuilder
 import io.ktor.http.parameters
 import io.ktor.http.path
 import io.ktor.http.takeFrom
@@ -110,9 +111,23 @@ internal class MealieServiceKtor @Inject constructor(
                 parameters.append("perPage", perPage.toString())
                 query.search?.let { parameters.append("search", it) }
                 query.cookbook?.let { parameters.append("cookbook", it) }
-                parameters.appendAll("categories", query.categories)
-                parameters.appendAll("tags", query.tags)
-                parameters.appendAll("tools", query.tools)
+                parameters.appendNotEmpty("categories", query.categories)
+                parameters.appendNotEmpty("tags", query.tags)
+                parameters.appendNotEmpty("tools", query.tools)
+                parameters.appendNotEmpty("foods", query.foods)
+                parameters.appendNotEmpty("households", query.households)
+                if (query.requireAll) {
+                    parameters.append("requireAllCategories", "true")
+                    parameters.append("requireAllTags", "true")
+                    parameters.append("requireAllTools", "true")
+                    parameters.append("requireAllFoods", "true")
+                }
+                query.sort.orderBy?.let {
+                    parameters.append("orderBy", it)
+                    parameters.append("orderDirection", query.sort.direction)
+                    parameters.append("orderByNullPosition", "last")
+                }
+                query.filter?.let { parameters.append("queryFilter", it) }
             }
         }.body()
     }
@@ -384,4 +399,11 @@ internal class MealieServiceKtor @Inject constructor(
             block()
         }
     }
+}
+
+/**
+ * An empty list would be sent as a parameter without a value, which the server treats as an empty id.
+ */
+private fun ParametersBuilder.appendNotEmpty(name: String, values: List<String>) {
+    if (values.isNotEmpty()) appendAll(name, values)
 }

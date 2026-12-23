@@ -34,6 +34,10 @@ internal interface KtorModule {
     fun bindContentNegotiationConfiguration(impl: ContentNegotiationConfiguration) : KtorConfiguration
 
     @Binds
+    @IntoSet
+    fun bindTimeoutConfiguration(impl: TimeoutKtorConfiguration) : KtorConfiguration
+
+    @Binds
     fun bindKtorClientBuilder(impl: KtorClientBuilderImpl) : KtorClientBuilder
 
     @Binds

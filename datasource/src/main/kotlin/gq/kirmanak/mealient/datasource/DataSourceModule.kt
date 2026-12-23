@@ -10,6 +10,7 @@ import gq.kirmanak.mealient.datasource.impl.MealieDataSourceImpl
 import gq.kirmanak.mealient.datasource.impl.MealieServiceKtor
 import gq.kirmanak.mealient.datasource.impl.NetworkRequestWrapperImpl
 import gq.kirmanak.mealient.datasource.impl.OkHttpBuilderImpl
+import gq.kirmanak.mealient.datasource.impl.SkipBodyLoggingInterceptor
 import gq.kirmanak.mealient.datasource.impl.TrustedCertificatesStoreImpl
 import gq.kirmanak.mealient.logging.Logger
 import kotlinx.serialization.json.Json
@@ -40,13 +41,17 @@ internal interface DataSourceModule {
         @Provides
         @IntoSet
         fun provideLoggingInterceptor(logger: Logger): Interceptor {
-            val interceptor =
+            fun createInterceptor(level: HttpLoggingInterceptor.Level) =
                 HttpLoggingInterceptor { message -> logger.v(tag = "OkHttp") { message } }
-            interceptor.level = when {
-                BuildConfig.LOG_NETWORK -> HttpLoggingInterceptor.Level.BODY
-                else -> HttpLoggingInterceptor.Level.BASIC
+                    .setLevel(level)
+
+            val basic = createInterceptor(HttpLoggingInterceptor.Level.BASIC)
+            val default = if (BuildConfig.LOG_NETWORK) {
+                createInterceptor(HttpLoggingInterceptor.Level.BODY)
+            } else {
+                basic
             }
-            return interceptor
+            return SkipBodyLoggingInterceptor(default = default, withoutBody = basic)
         }
     }
 

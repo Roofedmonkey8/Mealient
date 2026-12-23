@@ -27,7 +27,7 @@ dependencies {
 
     api(libs.jetbrains.kotlinx.datetime)
 
-    implementation(libs.jetbrains.kotlinx.serialization)
+    api(libs.jetbrains.kotlinx.serialization)
 
     implementation(libs.jetbrains.kotlinx.coroutinesAndroid)
     testImplementation(libs.jetbrains.kotlinx.coroutinesTest)
@@ -36,7 +36,7 @@ dependencies {
     implementation(libs.okhttp3.okhttp)
     implementation(libs.okhttp3.loggingInterceptor)
 
-    implementation(libs.ktor.core)
+    api(libs.ktor.core)
     implementation(libs.ktor.auth)
     implementation(libs.ktor.encoding)
     implementation(libs.ktor.negotiation)
@@ -48,6 +48,9 @@ dependencies {
     testImplementation(libs.google.truth)
 
     testImplementation(libs.io.mockk)
+
+    testImplementation(platform(libs.okhttp3.bom))
+    testImplementation(libs.okhttp3.mockwebserver)
 
     debugImplementation(libs.chuckerteam.chucker)
 }

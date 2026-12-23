@@ -1,6 +1,8 @@
 package gq.kirmanak.mealient.model_mapper
 
+import gq.kirmanak.mealient.database.recipe.entity.IngredientFormat
 import gq.kirmanak.mealient.database.recipe.entity.Nutrient
+import gq.kirmanak.mealient.database.recipe.entity.RecipeAsset
 import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
 import gq.kirmanak.mealient.database.recipe.entity.RecipeEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientEntity
@@ -36,12 +38,24 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
         details = toRecipeDetails(getRecipeResponse),
     )
 
+    /**
+     * The server has both a duration and a free text for every time.
+     */
+    private fun formatTime(seconds: Int?, text: String?): String? {
+        val minutes = (seconds ?: 0) / 60
+        return listOfNotNull(
+            (minutes / 60).takeIf { it > 0 }?.let { "$it h" },
+            (minutes % 60).takeIf { it > 0 }?.let { "$it min" },
+            text?.trim(),
+        ).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { null }
+    }
+
     private fun toRecipeDetails(recipe: GetRecipeResponse) = RecipeDetails(
         servings = recipe.recipeServings,
         yieldQuantity = recipe.recipeYieldQuantity,
-        totalTime = recipe.totalTime,
-        prepTime = recipe.prepTime,
-        performTime = recipe.performTime,
+        totalTime = formatTime(recipe.totalTimeSeconds, recipe.totalTime),
+        prepTime = formatTime(recipe.prepTimeSeconds, recipe.prepTime),
+        performTime = formatTime(recipe.performTimeSeconds, recipe.performTime),
         originalUrl = recipe.originalUrl,
         categories = recipe.categories.map { it.name },
         tags = recipe.tags.map { it.name },
@@ -52,6 +66,9 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
             ?.let { toNutrition(it) }
             .orEmpty(),
         areCommentsEnabled = recipe.settings?.disableComments == false,
+        assets = recipe.assets.mapNotNull { asset ->
+            asset.fileName?.let { RecipeAsset(name = asset.name, fileName = it) }
+        },
     )
 
     private fun toNutrition(nutrition: GetRecipeNutritionResponse): Map<Nutrient, String> = listOf(
@@ -81,6 +98,7 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
         dateAdded = recipe.dateAdded ?: LocalDate.fromEpochDays(0),
         imageId = recipe.remoteId,
         isFavorite = isFavorite,
+        imageVersion = recipe.imageVersion,
     )
 
     override fun toRecipeIngredientEntity(
@@ -97,7 +115,21 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
         title = ingredientResponse.title,
         isFood = true, // ingredientResponse.isFood,
         disableAmount = false, // ingredientResponse.disableAmount,
+        format = toIngredientFormat(ingredientResponse),
     )
+
+    private fun toIngredientFormat(ingredient: GetRecipeIngredientResponse): IngredientFormat {
+        val unit = ingredient.unit
+        val abbreviation = unit?.abbreviation?.takeIf { unit.useAbbreviation && it.isNotBlank() }
+        val unitPlural = if (abbreviation == null) unit?.pluralName else unit.pluralAbbreviation
+        return IngredientFormat(
+            unit = abbreviation ?: unit?.name,
+            unitPlural = unitPlural?.takeUnless { it.isBlank() },
+            food = ingredient.food?.name,
+            foodPlural = ingredient.food?.pluralName?.takeUnless { it.isBlank() },
+            useFraction = unit?.fraction ?: true,
+        )
+    }
 
     override fun toRecipeInstructionEntity(
         instructionResponse: GetRecipeInstructionResponse,
@@ -121,6 +153,7 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
             dateAdded = recipeSummaryInfo.dateAdded ?: LocalDate.fromEpochDays(0),
             imageId = recipeSummaryInfo.remoteId,
             isFavorite = isFavorite,
+            imageVersion = recipeSummaryInfo.imageVersion,
         )
 
     override fun toAddRecipeInfo(addRecipeDraft: AddRecipeDraft) = AddRecipeInfo(

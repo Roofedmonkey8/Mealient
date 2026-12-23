@@ -1,5 +1,6 @@
 package gq.kirmanak.mealient.database
 
+import gq.kirmanak.mealient.database.recipe.entity.IngredientFormat
 import gq.kirmanak.mealient.database.recipe.entity.RecipeEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientToInstructionEntity
@@ -74,6 +75,7 @@ val CAKE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     title = "Sugar",
     isFood = true,
     disableAmount = false,
+    format = IngredientFormat(),
 )
 
 val CAKE_BREAD_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -87,6 +89,7 @@ val CAKE_BREAD_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     title = null,
     isFood = true,
     disableAmount = false,
+    format = IngredientFormat(),
 )
 
 val FULL_CAKE_INFO_ENTITY = RecipeWithSummaryAndIngredientsAndInstructions(
@@ -123,6 +126,7 @@ val PORRIDGE_MILK_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     title = null,
     isFood = true,
     disableAmount = false,
+    format = IngredientFormat(),
 )
 
 val PORRIDGE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
@@ -136,6 +140,7 @@ val PORRIDGE_SUGAR_RECIPE_INGREDIENT_ENTITY = RecipeIngredientEntity(
     title = "Sugar",
     isFood = true,
     disableAmount = false,
+    format = IngredientFormat(),
 )
 
 val PORRIDGE_MIX_RECIPE_INSTRUCTION_ENTITY = RecipeInstructionEntity(
