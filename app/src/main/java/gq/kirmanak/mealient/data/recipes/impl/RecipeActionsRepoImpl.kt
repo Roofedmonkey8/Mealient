@@ -7,8 +7,6 @@ import gq.kirmanak.mealient.datasource.models.CreateRecipeCommentRequest
 import gq.kirmanak.mealient.datasource.models.GetRecipeCommentResponse
 import gq.kirmanak.mealient.datasource.models.GetShoppingListsSummaryResponse
 import gq.kirmanak.mealient.datasource.models.SetRatingRequest
-import gq.kirmanak.mealient.datasource.models.UpdateLastMadeRequest
-import kotlinx.datetime.Clock
 import javax.inject.Inject
 
 class RecipeActionsRepoImpl @Inject constructor(
@@ -33,15 +31,12 @@ class RecipeActionsRepoImpl @Inject constructor(
 
     override suspend fun deleteComment(id: String) = dataSource.deleteRecipeComment(id)
 
-    override suspend fun markAsMade(slug: String) =
-        dataSource.updateLastMade(slug, UpdateLastMadeRequest(Clock.System.now()))
-
     override suspend fun getShoppingLists(): List<GetShoppingListsSummaryResponse> =
         dataSource.getShoppingLists(page = 1, perPage = -1).items
 
-    override suspend fun addToShoppingList(listId: String, recipeId: String) =
+    override suspend fun addToShoppingList(listId: String, recipeId: String, scale: Double) =
         dataSource.addRecipesToShoppingList(
             listId = listId,
-            request = listOf(AddRecipeToShoppingListRequest(recipeId)),
+            request = listOf(AddRecipeToShoppingListRequest(recipeId, scale)),
         )
 }

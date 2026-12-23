@@ -23,9 +23,7 @@ interface RecipeActionsRepo {
 
     suspend fun deleteComment(id: String)
 
-    suspend fun markAsMade(slug: String)
-
     suspend fun getShoppingLists(): List<GetShoppingListsSummaryResponse>
 
-    suspend fun addToShoppingList(listId: String, recipeId: String)
+    suspend fun addToShoppingList(listId: String, recipeId: String, scale: Double)
 }

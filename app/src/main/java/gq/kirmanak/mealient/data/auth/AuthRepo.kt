@@ -9,6 +9,11 @@ interface AuthRepo : ShoppingListsAuthRepo {
 
     suspend fun authenticate(email: String, password: String)
 
+    /**
+     * @param token short-lived token issued by the server
+     */
+    suspend fun authenticateWithToken(token: String)
+
     suspend fun getAuthToken(): String?
 
     suspend fun logout()

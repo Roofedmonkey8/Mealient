@@ -86,8 +86,8 @@ internal class RecipeActionsViewModelTest : BaseUnitTest() {
         val subject = createSubject()
         subject.onEvent(RecipeActionsEvent.ShoppingListClick)
         assertThat(subject.state.value.shoppingLists).containsExactly(list)
-        subject.onEvent(RecipeActionsEvent.ShoppingListSelected("list"))
-        coVerify { actionsRepo.addToShoppingList("list", "1") }
+        subject.onEvent(RecipeActionsEvent.ShoppingListSelected("list", 2.0))
+        coVerify { actionsRepo.addToShoppingList("list", "1", 2.0) }
         assertThat(subject.state.value.shoppingLists).isNull()
         assertThat(subject.state.value.message).isEqualTo(RecipeActionMessage.AddedToShoppingList)
     }

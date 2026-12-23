@@ -2,18 +2,23 @@ package gq.kirmanak.mealient.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -28,6 +33,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.ui.AppTheme
 import gq.kirmanak.mealient.ui.Dimens
+import gq.kirmanak.mealient.ui.common.ActionsHost
 import gq.kirmanak.mealient.ui.components.BaseScreen
 import gq.kirmanak.mealient.ui.components.TopProgressIndicator
 import gq.kirmanak.mealient.ui.preview.ColorSchemePreview
@@ -46,7 +52,10 @@ internal fun AuthenticationScreen(
         }
     }
 
-    BaseScreen { modifier ->
+    val snackbarHostState = remember { SnackbarHostState() }
+    ActionsHost(viewModel, navController, snackbarHostState)
+
+    BaseScreen(snackbarHostState = snackbarHostState) { modifier ->
         AuthenticationScreen(
             modifier = modifier,
             state = screenState,
@@ -68,37 +77,51 @@ internal fun AuthenticationScreen(
     ) {
         Column(
             modifier = Modifier
-                .padding(Dimens.Medium)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.Medium),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Medium, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(modifier = Modifier.weight(2f))
-
-            EmailInput(
-                input = state.emailInput,
-                onEvent = onEvent,
-            )
-
-            PasswordInput(
-                input = state.passwordInput,
-                errorText = state.errorText,
-                isPasswordVisible = state.isPasswordVisible,
-                onEvent = onEvent,
-            )
-
-            Button(
-                modifier = Modifier
-                    .semantics { testTag = "login-button" },
-                enabled = state.buttonEnabled,
-                onClick = { onEvent(AuthenticationScreenEvent.OnLoginClick) },
-            ) {
-                Text(
-                    text = stringResource(id = R.string.fragment_authentication_button_login),
+            if (state.isPasswordAllowed) {
+                EmailInput(
+                    input = state.emailInput,
+                    onEvent = onEvent,
                 )
+
+                PasswordInput(
+                    input = state.passwordInput,
+                    errorText = state.errorText,
+                    isPasswordVisible = state.isPasswordVisible,
+                    onEvent = onEvent,
+                )
+
+                Button(
+                    modifier = Modifier
+                        .semantics { testTag = "login-button" },
+                    enabled = state.buttonEnabled,
+                    onClick = { onEvent(AuthenticationScreenEvent.OnLoginClick) },
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.fragment_authentication_button_login),
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.weight(8f))
+            if (state.oidcProvider != null) {
+                OutlinedButton(onClick = { onEvent(AuthenticationScreenEvent.OnOidcClick) }) {
+                    Text(text = stringResource(id = R.string.auth_oidc, state.oidcProvider))
+                }
+            }
+
+            if (state.isPasswordAllowed) {
+                TextButton(onClick = { onEvent(AuthenticationScreenEvent.OnRegisterClick) }) {
+                    Text(text = stringResource(id = R.string.auth_register))
+                }
+                TextButton(onClick = { onEvent(AuthenticationScreenEvent.OnForgotPasswordClick) }) {
+                    Text(text = stringResource(id = R.string.auth_forgot_password))
+                }
+            }
         }
     }
 }

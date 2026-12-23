@@ -5,6 +5,14 @@ import com.ramcosta.composedestinations.spec.NavGraphSpec
 import com.ramcosta.composedestinations.spec.Route
 import gq.kirmanak.mealient.shopping_lists.ui.destinations.ShoppingListScreenDestination
 import gq.kirmanak.mealient.shopping_lists.ui.destinations.ShoppingListsScreenDestination
+import gq.kirmanak.mealient.ui.destinations.AdminScreenDestination
+import gq.kirmanak.mealient.ui.destinations.GroupScreenDestination
+import gq.kirmanak.mealient.ui.destinations.HouseholdScreenDestination
+import gq.kirmanak.mealient.ui.destinations.ImportRecipeScreenDestination
+import gq.kirmanak.mealient.ui.destinations.SettingsScreenDestination
+import gq.kirmanak.mealient.ui.destinations.SuggestionsScreenDestination
+import gq.kirmanak.mealient.ui.destinations.TimelineScreenDestination
+import gq.kirmanak.mealient.ui.destinations.RecipeEditScreenDestination
 import gq.kirmanak.mealient.ui.destinations.AddRecipeScreenDestination
 import gq.kirmanak.mealient.ui.destinations.AuthenticationScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
@@ -23,6 +31,7 @@ internal object NavGraphs {
         destinations = listOf(
             RecipesListDestination,
             RecipeScreenDestination,
+            RecipeEditScreenDestination,
         ),
     )
 
@@ -53,6 +62,13 @@ internal object NavGraphs {
             BaseURLScreenDestination,
             MealPlanScreenDestination,
             AuthenticationScreenDestination,
+            AdminScreenDestination,
+            GroupScreenDestination,
+            HouseholdScreenDestination,
+            ImportRecipeScreenDestination,
+            SettingsScreenDestination,
+            SuggestionsScreenDestination,
+            TimelineScreenDestination,
         ),
         nestedNavGraphs = listOf(
             recipes,

@@ -1,6 +1,7 @@
 package gq.kirmanak.mealient.ui.activity
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,7 +22,9 @@ import com.ramcosta.composedestinations.spec.DestinationSpec
 import com.ramcosta.composedestinations.spec.NavHostEngine
 import com.ramcosta.composedestinations.spec.Route
 import com.ramcosta.composedestinations.utils.currentDestinationAsState
+import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.ui.NavGraphs
+import gq.kirmanak.mealient.ui.common.resolve
 import gq.kirmanak.mealient.ui.components.rememberBaseScreenState
 
 @Composable
@@ -65,6 +68,15 @@ private fun MealientApp(
             dialogState = state.dialogState,
             onEvent = onEvent,
         )
+    }
+
+    state.signInError?.let { error ->
+        val message = stringResource(id = R.string.auth_oidc_failed, error.resolve())
+        val context = LocalContext.current
+        LaunchedEffect(error) {
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            onEvent(AppEvent.SignInErrorShown)
+        }
     }
 
     AppContent(

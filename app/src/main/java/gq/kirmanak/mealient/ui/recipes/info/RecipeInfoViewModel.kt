@@ -11,10 +11,10 @@ import gq.kirmanak.mealient.database.recipe.entity.RecipeInstructionEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeWithSummaryAndIngredientsAndInstructions
 import gq.kirmanak.mealient.logging.Logger
 import gq.kirmanak.mealient.ui.navArgs
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,32 +27,36 @@ internal class RecipeInfoViewModel @Inject constructor(
 
     private val args = savedStateHandle.navArgs<RecipeScreenArgs>()
 
-    private val _uiState = flow {
-        logger.v { "Initializing UI state with args = $args" }
-        val recipeInfo = recipeRepo.loadRecipeInfo(args.recipeId)
-        logger.v { "Loaded recipe info = $recipeInfo" }
-        val slug = recipeInfo?.recipeSummaryEntity?.imageId
-        val imageUrl = slug?.let { recipeImageUrlProvider.generateImageUrl(slug) }
-        val state = recipeInfo?.let { entity ->
-            RecipeInfoUiState(
-                showIngredients = entity.recipeIngredients.isNotEmpty(),
-                showInstructions = entity.recipeInstructions.isNotEmpty(),
-                summaryEntity = entity.recipeSummaryEntity,
-                recipeIngredients = entity.recipeIngredients,
-                recipeInstructions = associateInstructionsToIngredients(entity),
-                title = entity.recipeSummaryEntity.name,
-                description = entity.recipeSummaryEntity.description,
-                imageUrl = imageUrl,
-                recipeYield = entity.recipeEntity.recipeYield,
-                details = entity.recipeEntity.details,
-            )
-        } ?: RecipeInfoUiState()
-        emit(state)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, RecipeInfoUiState())
+    private val _uiState = MutableStateFlow(RecipeInfoUiState())
+    val uiState: StateFlow<RecipeInfoUiState> = _uiState.asStateFlow()
 
+    /**
+     * The recipe might have been edited since the last time.
+     */
+    fun reload() {
+        viewModelScope.launch { _uiState.value = load() }
+    }
 
-    val uiState: StateFlow<RecipeInfoUiState> = _uiState
-
+    private suspend fun load(): RecipeInfoUiState {
+        logger.v { "Loading UI state with args = $args" }
+        val entity = recipeRepo.loadRecipeInfo(args.recipeId) ?: return RecipeInfoUiState()
+        logger.v { "Loaded recipe info = $entity" }
+        val summary = entity.recipeSummaryEntity
+        return RecipeInfoUiState(
+            showIngredients = entity.recipeIngredients.isNotEmpty(),
+            showInstructions = entity.recipeInstructions.isNotEmpty(),
+            summaryEntity = summary,
+            recipeIngredients = entity.recipeIngredients,
+            recipeInstructions = associateInstructionsToIngredients(entity),
+            title = summary.name,
+            description = summary.description,
+            imageUrl = summary.imageId?.let {
+                recipeImageUrlProvider.generateImageUrl(it, summary.imageVersion)
+            },
+            recipeYield = entity.recipeEntity.recipeYield,
+            details = entity.recipeEntity.details,
+        )
+    }
 }
 
 private fun associateInstructionsToIngredients(

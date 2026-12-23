@@ -8,8 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.FilterListOff
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberDrawerState
@@ -36,6 +42,7 @@ import com.ramcosta.composedestinations.navigation.navigate
 import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.ui.AppTheme
 import gq.kirmanak.mealient.ui.Dimens
+import gq.kirmanak.mealient.ui.common.ActionsHost
 import gq.kirmanak.mealient.ui.components.BaseScreenState
 import gq.kirmanak.mealient.ui.components.BaseScreenWithNavigation
 import gq.kirmanak.mealient.ui.components.CenteredProgressIndicator
@@ -62,10 +69,14 @@ internal fun RecipesList(
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    ActionsHost(viewModel, navController, snackbarHostState)
+
     RecipesList(
         state = stateValue,
         baseScreenState = baseScreenState,
         onEvent = viewModel::onEvent,
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -74,12 +85,12 @@ private fun RecipesList(
     state: RecipeListState,
     baseScreenState: BaseScreenState,
     onEvent: (RecipeListEvent) -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
     val recipes: LazyPagingItems<RecipeListItemState> =
         state.pagingDataRecipeState.collectAsLazyPagingItems()
     val isRefreshing = recipes.loadState.refresh is LoadState.Loading
     var itemToDelete: RecipeListItemState? by remember { mutableStateOf(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     BaseScreenWithNavigation(
         baseScreenState = baseScreenState,
@@ -89,6 +100,9 @@ private fun RecipesList(
                 searchQuery = state.searchQuery,
                 onValueChanged = { onEvent(RecipeListEvent.SearchQueryChanged(it)) },
                 drawerState = drawerState,
+                isFilterActive = state.isFilterActive,
+                onFilterClick = { onEvent(RecipeListEvent.FilterClick) },
+                onFilterClear = { onEvent(RecipeListEvent.FilterClear) },
             )
         },
         snackbarHostState = snackbarHostState,
@@ -98,8 +112,6 @@ private fun RecipesList(
                 snackbarHostState.showSnackbar(message)
                 onEvent(RecipeListEvent.SnackbarShown)
             }
-        } ?: run {
-            snackbarHostState.currentSnackbarData?.dismiss()
         }
 
         itemToDelete?.let { item ->
@@ -200,6 +212,9 @@ internal fun RecipesTopAppBar(
     searchQuery: String,
     onValueChanged: (String) -> Unit,
     drawerState: DrawerState,
+    isFilterActive: Boolean = false,
+    onFilterClick: () -> Unit = {},
+    onFilterClear: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -223,6 +238,22 @@ internal fun RecipesTopAppBar(
             onValueChanged = onValueChanged,
             placeholder = R.string.search_recipes_hint,
         )
+
+        if (isFilterActive) {
+            IconButton(onClick = onFilterClear) {
+                Icon(
+                    imageVector = Icons.Default.FilterListOff,
+                    contentDescription = stringResource(id = R.string.recipes_filter_clear),
+                )
+            }
+        }
+        IconButton(onClick = onFilterClick) {
+            Icon(
+                imageVector = Icons.Default.FilterList,
+                contentDescription = stringResource(id = R.string.recipes_filter_title),
+                tint = if (isFilterActive) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            )
+        }
     }
 }
 

@@ -25,7 +25,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.impl.annotations.MockK
-import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -114,12 +113,6 @@ class RecipeRepoTest : BaseUnitTest() {
     fun `when clearLocalData expect call to storage`() = runTest {
         subject.clearLocalData()
         coVerify { storage.clearAllLocalData() }
-    }
-
-    @Test
-    fun `when updateNameQuery expect sets query in paging source factory`() {
-        subject.updateNameQuery("query")
-        verify { pagingSourceFactory.setQuery("query") }
     }
 
     @Test

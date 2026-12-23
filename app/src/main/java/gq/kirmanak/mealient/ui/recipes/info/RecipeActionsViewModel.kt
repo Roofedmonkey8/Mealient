@@ -60,10 +60,6 @@ internal class RecipeActionsViewModel @Inject constructor(
                 _state.update { it.copy(rating = event.rating.toDouble()) }
             }
 
-            is RecipeActionsEvent.MadeClick -> perform(RecipeActionMessage.MarkedAsMade) {
-                actionsRepo.markAsMade(getSlug())
-            }
-
             is RecipeActionsEvent.ShoppingListClick -> perform {
                 val lists = actionsRepo.getShoppingLists()
                 _state.update { it.copy(shoppingLists = lists) }
@@ -72,7 +68,7 @@ internal class RecipeActionsViewModel @Inject constructor(
             is RecipeActionsEvent.ShoppingListSelected -> {
                 _state.update { it.copy(shoppingLists = null) }
                 perform(RecipeActionMessage.AddedToShoppingList) {
-                    actionsRepo.addToShoppingList(event.listId, recipeId)
+                    actionsRepo.addToShoppingList(event.listId, recipeId, event.scale)
                 }
             }
 
@@ -153,7 +149,6 @@ internal data class RecipeActionsState(
 )
 
 internal sealed interface RecipeActionMessage {
-    data object MarkedAsMade : RecipeActionMessage
     data object AddedToShoppingList : RecipeActionMessage
     data object AddedToMealPlan : RecipeActionMessage
     data class Failure(val error: Throwable) : RecipeActionMessage
@@ -161,9 +156,8 @@ internal sealed interface RecipeActionMessage {
 
 internal sealed interface RecipeActionsEvent {
     data class RatingSelected(val rating: Int) : RecipeActionsEvent
-    data object MadeClick : RecipeActionsEvent
     data object ShoppingListClick : RecipeActionsEvent
-    data class ShoppingListSelected(val listId: String) : RecipeActionsEvent
+    data class ShoppingListSelected(val listId: String, val scale: Double) : RecipeActionsEvent
     data object ShoppingListDismissed : RecipeActionsEvent
     data class MealPlanSelected(val date: LocalDate, val type: MealPlanEntryType) : RecipeActionsEvent
     data class CommentChanged(val text: String) : RecipeActionsEvent

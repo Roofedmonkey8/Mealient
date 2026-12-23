@@ -100,11 +100,6 @@ class RecipeRepoImpl @Inject constructor(
         return recipeInfo
     }
 
-    override fun updateNameQuery(name: String?) {
-        logger.v { "updateNameQuery() called with: name = $name" }
-        pagingSourceFactory.setQuery(name)
-    }
-
     override suspend fun refreshRecipes() {
         logger.v { "refreshRecipes() called" }
         runCatchingExceptCancel {

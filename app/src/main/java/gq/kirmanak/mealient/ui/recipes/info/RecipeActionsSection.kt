@@ -55,7 +55,9 @@ private const val MAX_RATING = 5
 @Composable
 internal fun RecipeActionsSection(
     state: RecipeActionsState,
+    scale: Double,
     onEvent: (RecipeActionsEvent) -> Unit,
+    onMadeClick: () -> Unit,
 ) {
     var isMealPlanDialogVisible by rememberSaveable { mutableStateOf(false) }
 
@@ -70,7 +72,7 @@ internal fun RecipeActionsSection(
     }
 
     state.shoppingLists?.let { lists ->
-        ShoppingListDialog(lists = lists, onEvent = onEvent)
+        ShoppingListDialog(lists = lists, scale = scale, onEvent = onEvent)
     }
 
     Column {
@@ -95,7 +97,7 @@ internal fun RecipeActionsSection(
             ActionChip(
                 icon = Icons.Default.Check,
                 text = stringResource(id = R.string.recipe_action_made),
-                onClick = { onEvent(RecipeActionsEvent.MadeClick) },
+                onClick = onMadeClick,
             )
         }
     }
@@ -135,6 +137,7 @@ private fun RatingRow(
 @Composable
 private fun ShoppingListDialog(
     lists: List<GetShoppingListsSummaryResponse>,
+    scale: Double,
     onEvent: (RecipeActionsEvent) -> Unit,
 ) {
     AlertDialog(
@@ -149,7 +152,7 @@ private fun ShoppingListDialog(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onEvent(RecipeActionsEvent.ShoppingListSelected(list.id)) }
+                            .clickable { onEvent(RecipeActionsEvent.ShoppingListSelected(list.id, scale)) }
                             .padding(vertical = Dimens.Intermediate),
                         text = list.name.orEmpty(),
                     )

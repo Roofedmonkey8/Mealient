@@ -37,7 +37,7 @@ class RecipeInfoViewModelTest : BaseUnitTest() {
             recipeIngredients = FULL_CAKE_INFO_ENTITY.recipeIngredients
         )
         coEvery { recipeRepo.loadRecipeInfo(eq(RECIPE_ID)) } returns returnedEntity
-        coEvery { recipeImageUrlProvider.generateImageUrl(eq("1")) } returns "imageUrl"
+        coEvery { recipeImageUrlProvider.generateImageUrl(eq("1"), any()) } returns "imageUrl"
         val expected = RecipeInfoUiState(
             showIngredients = true,
             showInstructions = true,
@@ -64,7 +64,7 @@ class RecipeInfoViewModelTest : BaseUnitTest() {
             mapOf("recipeId" to RECIPE_ID)
 
         )
-        return RecipeInfoViewModel(recipeRepo, logger, recipeImageUrlProvider, savedStateHandle)
+        return RecipeInfoViewModel(recipeRepo, logger, recipeImageUrlProvider, savedStateHandle).apply { reload() }
     }
 
     companion object {

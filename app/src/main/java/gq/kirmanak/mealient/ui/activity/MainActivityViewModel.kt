@@ -2,6 +2,7 @@ package gq.kirmanak.mealient.ui.activity
 
 import android.app.Application
 import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
@@ -9,10 +10,14 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.data.auth.AuthRepo
+import gq.kirmanak.mealient.data.auth.OidcRepo
 import gq.kirmanak.mealient.data.baseurl.ServerInfoRepo
 import gq.kirmanak.mealient.data.disclaimer.DisclaimerStorage
+import gq.kirmanak.mealient.datasource.runCatchingExceptCancel
 import gq.kirmanak.mealient.logging.Logger
 import gq.kirmanak.mealient.logging.getLogFile
+import gq.kirmanak.mealient.ui.common.UiText
+import gq.kirmanak.mealient.ui.common.toUiText
 import gq.kirmanak.mealient.ui.destinations.AuthenticationScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
 import gq.kirmanak.mealient.ui.destinations.DirectionDestination
@@ -33,6 +38,7 @@ internal class MainActivityViewModel @Inject constructor(
     private val logger: Logger,
     private val disclaimerStorage: DisclaimerStorage,
     private val serverInfoRepo: ServerInfoRepo,
+    private val oidcRepo: OidcRepo,
 ) : ViewModel() {
 
     private val _appState = MutableStateFlow(MealientAppState())
@@ -68,6 +74,15 @@ internal class MainActivityViewModel @Inject constructor(
         }
     }
 
+    fun onSignInRedirect(uri: Uri) {
+        viewModelScope.launch {
+            runCatchingExceptCancel { oidcRepo.finish(uri) }.onFailure { error ->
+                logger.e(error) { "Can't finish signing in" }
+                _appState.update { it.copy(signInError = error.toUiText()) }
+            }
+        }
+    }
+
     fun onEvent(event: AppEvent) {
         logger.v { "onEvent() called with: event = $event" }
         when (event) {
@@ -99,6 +114,10 @@ internal class MainActivityViewModel @Inject constructor(
 
             is AppEvent.DismissDialog -> {
                 _appState.update { it.copy(dialogState = null) }
+            }
+
+            is AppEvent.SignInErrorShown -> {
+                _appState.update { it.copy(signInError = null) }
             }
 
             is AppEvent.LaunchedIntent -> {
@@ -164,6 +183,7 @@ internal data class MealientAppState(
     val searchQuery: String = "",
     val dialogState: DialogState? = null,
     val intentToLaunch: Intent? = null,
+    val signInError: UiText? = null,
 )
 
 internal data class DialogState(
@@ -209,4 +229,6 @@ internal sealed interface AppEvent {
     data object EmailLogsConfirm : AppEvent
 
     data object LaunchedIntent : AppEvent
+
+    data object SignInErrorShown : AppEvent
 }

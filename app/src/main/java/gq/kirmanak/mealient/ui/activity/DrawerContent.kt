@@ -4,12 +4,16 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SyncAlt
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.DrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +33,10 @@ import gq.kirmanak.mealient.ui.NavGraphs
 import gq.kirmanak.mealient.ui.components.DrawerItem
 import gq.kirmanak.mealient.ui.destinations.AddRecipeScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
+import gq.kirmanak.mealient.ui.destinations.ImportRecipeScreenDestination
+import gq.kirmanak.mealient.ui.destinations.SettingsScreenDestination
+import gq.kirmanak.mealient.ui.destinations.SuggestionsScreenDestination
+import gq.kirmanak.mealient.ui.destinations.TimelineScreenDestination
 import gq.kirmanak.mealient.ui.destinations.MealPlanScreenDestination
 import gq.kirmanak.mealient.ui.destinations.RecipesListDestination
 import kotlinx.coroutines.launch
@@ -100,9 +108,29 @@ internal fun createDrawerItems(
             direction = AddRecipeScreenDestination,
         ),
         createNavigationItem(
+            nameRes = R.string.import_title,
+            icon = Icons.Default.Download,
+            direction = ImportRecipeScreenDestination,
+        ),
+        createNavigationItem(
+            nameRes = R.string.suggestions_title,
+            icon = Icons.Default.Kitchen,
+            direction = SuggestionsScreenDestination,
+        ),
+        createNavigationItem(
+            nameRes = R.string.timeline_title,
+            icon = Icons.Default.Timeline,
+            direction = TimelineScreenDestination(),
+        ),
+        createNavigationItem(
             nameRes = R.string.menu_navigation_drawer_shopping_lists,
             icon = Icons.Default.ShoppingCart,
             direction = NavGraphs.shoppingLists,
+        ),
+        createNavigationItem(
+            nameRes = R.string.settings_title,
+            icon = Icons.Default.Settings,
+            direction = SettingsScreenDestination,
         ),
         createNavigationItem(
             nameRes = R.string.menu_navigation_drawer_change_url,
@@ -142,6 +170,8 @@ private fun isDestinationSelected(
 ): Boolean = when {
     currentDestination == null -> false
     currentDestination == direction -> true
+    // Destinations with optional arguments
+    direction.route.substringBefore('?') == currentDestination.route.substringBefore('?') -> true
     direction is NavGraphSpec && direction.contains(currentDestination) -> true
     else -> false
 }

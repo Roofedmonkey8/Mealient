@@ -3,4 +3,7 @@
     <files-path
         path="."
         name="log.txt" />
+    <cache-path
+        path="exports/"
+        name="exports" />
 </paths>

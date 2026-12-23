@@ -25,6 +25,10 @@ class AuthRepoImpl @Inject constructor(
         credentialsLogRedactor.set(email, password)
         val token = authDataSource.authenticate(email, password)
         credentialsLogRedactor.clear()
+        authenticateWithToken(token)
+    }
+
+    override suspend fun authenticateWithToken(token: String) {
         authStorage.setAuthToken(token)
 
         val apiToken = authDataSource.createApiToken(API_TOKEN_NAME)

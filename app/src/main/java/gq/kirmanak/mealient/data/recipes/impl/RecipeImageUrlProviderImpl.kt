@@ -10,7 +10,7 @@ class RecipeImageUrlProviderImpl @Inject constructor(
     private val logger: Logger,
 ) : RecipeImageUrlProvider {
 
-    override suspend fun generateImageUrl(imageId: String?): String? {
+    override suspend fun generateImageUrl(imageId: String?, version: String?): String? {
         logger.v { "generateImageUrl() called with: slug = $imageId" }
         imageId?.takeUnless { it.isBlank() } ?: return null
         val imagePath = IMAGE_PATH_FORMAT.format(imageId)
@@ -20,6 +20,7 @@ class RecipeImageUrlProviderImpl @Inject constructor(
             ?.let { Uri.parse(it) }
             ?.buildUpon()
             ?.path(imagePath)
+            ?.apply { if (!version.isNullOrBlank()) appendQueryParameter("version", version) }
             ?.build()
             ?.toString()
         logger.v { "getRecipeImageUrl() returned: $result" }

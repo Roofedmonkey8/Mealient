@@ -1,6 +1,9 @@
 package gq.kirmanak.mealient.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,21 +36,23 @@ internal fun DrawerContent(
     drawerItems: List<DrawerItem>,
 ) {
     ModalDrawerSheet {
-        Text(
-            modifier = Modifier
-                .padding(Dimens.Medium),
-            text = stringResource(id = R.string.menu_navigation_drawer_header),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-
-        drawerItems.forEach { item ->
-            NavigationDrawerItem(
-                name = item.getName(),
-                selected = item.isSelected(),
-                icon = item.icon,
-                onClick = { item.onClick(drawerState) },
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Text(
+                modifier = Modifier
+                    .padding(Dimens.Medium),
+                text = stringResource(id = R.string.menu_navigation_drawer_header),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary,
             )
+
+            drawerItems.forEach { item ->
+                NavigationDrawerItem(
+                    name = item.getName(),
+                    selected = item.isSelected(),
+                    icon = item.icon,
+                    onClick = { item.onClick(drawerState) },
+                )
+            }
         }
     }
 }

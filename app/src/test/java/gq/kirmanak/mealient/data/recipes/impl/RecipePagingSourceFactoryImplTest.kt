@@ -3,8 +3,6 @@ package gq.kirmanak.mealient.data.recipes.impl
 import androidx.paging.PagingSource
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidTest
-import gq.kirmanak.mealient.database.CAKE_RECIPE_SUMMARY_ENTITY
-import gq.kirmanak.mealient.database.PORRIDGE_RECIPE_SUMMARY_ENTITY
 import gq.kirmanak.mealient.database.TEST_RECIPE_SUMMARY_ENTITIES
 import gq.kirmanak.mealient.database.recipe.RecipeStorage
 import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
@@ -23,30 +21,8 @@ class RecipePagingSourceFactoryImplTest : HiltRobolectricTest() {
     lateinit var storage: RecipeStorage
 
     @Test
-    fun `when query is ca expect cake only is returned`() = runTest {
+    fun `when created expect cake and porridge are returned`() = runTest {
         storage.saveRecipes(TEST_RECIPE_SUMMARY_ENTITIES)
-        subject.setQuery("ca")
-        assertThat(queryRecipes()).isEqualTo(listOf(CAKE_RECIPE_SUMMARY_ENTITY))
-    }
-
-    @Test
-    fun `when query is po expect porridge only is returned`() = runTest {
-        storage.saveRecipes(TEST_RECIPE_SUMMARY_ENTITIES)
-        subject.setQuery("po")
-        assertThat(queryRecipes()).isEqualTo(listOf(PORRIDGE_RECIPE_SUMMARY_ENTITY))
-    }
-
-    @Test
-    fun `when query is e expect cake and porridge are returned`() = runTest {
-        storage.saveRecipes(TEST_RECIPE_SUMMARY_ENTITIES)
-        subject.setQuery("e")
-        assertThat(queryRecipes()).isEqualTo(TEST_RECIPE_SUMMARY_ENTITIES)
-    }
-
-    @Test
-    fun `when query is null expect cake and porridge are returned`() = runTest {
-        storage.saveRecipes(TEST_RECIPE_SUMMARY_ENTITIES)
-        subject.setQuery(null)
         assertThat(queryRecipes()).isEqualTo(TEST_RECIPE_SUMMARY_ENTITIES)
     }
 

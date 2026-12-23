@@ -37,7 +37,7 @@ internal class BrowseRecipesViewModel @Inject constructor(
     private val loadingHelper = loadingHelperFactory.create(viewModelScope) {
         runCatchingExceptCancel {
             browseRepo.getRecipes(args.category, args.itemId).map {
-                BrowseRecipe(it.remoteId, it.slug, it.name, imageUrlProvider.generateImageUrl(it.remoteId))
+                BrowseRecipe(it.remoteId, it.slug, it.name, imageUrlProvider.generateImageUrl(it.remoteId, it.imageVersion))
             }
         }
     }

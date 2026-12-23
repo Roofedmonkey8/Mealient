@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.database.recipe.entity.Nutrient
+import gq.kirmanak.mealient.database.recipe.entity.RecipeAsset
 import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
 import gq.kirmanak.mealient.database.recipe.entity.RecipeNote
 import gq.kirmanak.mealient.datasource.models.GetRecipeCommentResponse
@@ -135,6 +137,21 @@ internal fun NutritionSection(nutrition: Map<Nutrient, String>) {
     CardSection(title = R.string.recipe_nutrition) {
         nutrition.forEach { (nutrient, value) ->
             LabeledValue(name = nutrient.nameRes, value = value)
+        }
+    }
+}
+
+@Composable
+internal fun AssetsSection(
+    assets: List<RecipeAsset>,
+    onAssetClick: (RecipeAsset) -> Unit,
+) {
+    CardSection(title = R.string.recipe_assets) {
+        assets.forEach { asset ->
+            TextButton(onClick = { onAssetClick(asset) }) {
+                Icon(imageVector = Icons.Default.AttachFile, contentDescription = null)
+                Text(text = asset.name)
+            }
         }
     }
 }

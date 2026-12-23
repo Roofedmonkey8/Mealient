@@ -19,8 +19,6 @@ interface RecipeRepo {
 
     suspend fun loadRecipeInfo(recipeId: String): RecipeWithSummaryAndIngredientsAndInstructions?
 
-    fun updateNameQuery(name: String?)
-
     suspend fun refreshRecipes()
 
     suspend fun updateIsRecipeFavorite(entity: RecipeSummaryEntity, isFavorite: Boolean): Result<Boolean>

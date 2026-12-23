@@ -29,10 +29,21 @@ recipe data is stored locally and can be accessed without the Internet connectio
 
 ## Status
 
-Current version is a very early alpha which supports a small subset of the Mealie capabilities.
-Displays the list of recipes, some information about each of the recipes, even recipe creation is
-available!
-The list of shopping lists is also available, each shopping list can be viewed and modified.
+The app supports most of what the Mealie website does for everyday use:
+
+* Recipes: search and filters, full editing, scaling, photos and files, imports, sharing, comments,
+  ratings, and the timeline.
+* Meal plans and shopping lists.
+* Settings: profile, household, group, and server administration.
+
+Creating and editing cookbooks, categories, tags, tools, foods, units, and labels, as well as meal
+plan rules, are only available on the website.
+
+### Single sign-on
+
+To sign in with an OpenID Connect provider, add `mealient://oauth/callback` to the allowed redirect
+URIs of the Mealie client in the settings of the provider. The server has to be new enough to have the
+`/api/auth/oauth/native` endpoints.
 
 ## Screenshots
 
