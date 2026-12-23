@@ -8,7 +8,10 @@ import gq.kirmanak.mealient.shopping_lists.ui.destinations.ShoppingListsScreenDe
 import gq.kirmanak.mealient.ui.destinations.AddRecipeScreenDestination
 import gq.kirmanak.mealient.ui.destinations.AuthenticationScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
+import gq.kirmanak.mealient.ui.destinations.BrowseRecipesScreenDestination
+import gq.kirmanak.mealient.ui.destinations.BrowseScreenDestination
 import gq.kirmanak.mealient.ui.destinations.DisclaimerScreenDestination
+import gq.kirmanak.mealient.ui.destinations.MealPlanScreenDestination
 import gq.kirmanak.mealient.ui.destinations.RecipeScreenDestination
 import gq.kirmanak.mealient.ui.destinations.RecipesListDestination
 
@@ -32,6 +35,15 @@ internal object NavGraphs {
         ),
     )
 
+    val browse: NavGraphSpec = NavGraphImpl(
+        route = "browse",
+        startRoute = BrowseScreenDestination,
+        destinations = listOf(
+            BrowseScreenDestination,
+            BrowseRecipesScreenDestination,
+        ),
+    )
+
     val root: NavGraphSpec = NavGraphImpl(
         route = "root",
         startRoute = recipes,
@@ -39,11 +51,13 @@ internal object NavGraphs {
             AddRecipeScreenDestination,
             DisclaimerScreenDestination,
             BaseURLScreenDestination,
+            MealPlanScreenDestination,
             AuthenticationScreenDestination,
         ),
         nestedNavGraphs = listOf(
             recipes,
             shoppingLists,
+            browse,
         ),
     )
 

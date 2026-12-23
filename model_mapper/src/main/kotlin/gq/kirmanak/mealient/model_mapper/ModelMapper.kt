@@ -23,6 +23,8 @@ interface ModelMapper {
 
     fun toRecipeEntity(getRecipeResponse: GetRecipeResponse): RecipeEntity
 
+    fun toRecipeSummaryEntity(recipe: GetRecipeResponse, isFavorite: Boolean): RecipeSummaryEntity
+
     fun toRecipeIngredientEntity(
         ingredientResponse: GetRecipeIngredientResponse, recipeId: String
     ): RecipeIngredientEntity

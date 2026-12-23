@@ -177,4 +177,19 @@ class RecipeRepoTest : BaseUnitTest() {
         subject.deleteRecipe(CAKE_RECIPE_SUMMARY_ENTITY)
         coVerify(inverse = true) { storage.deleteRecipe(any()) }
     }
+
+    @Test
+    fun `when fetchRecipe expect summary and info are saved`() = runTest {
+        coEvery { dataSource.requestRecipe(eq("cake")) } returns CAKE_RECIPE_RESPONSE.copy(
+            slug = "cake",
+            description = "A tasty cake",
+            dateAdded = CAKE_RECIPE_SUMMARY_ENTITY.dateAdded,
+        )
+        coEvery { dataSource.getFavoriteRecipeIds() } returns listOf("1")
+        assertThat(subject.fetchRecipe("cake").getOrNull()).isEqualTo("1")
+        coVerifyOrder {
+            storage.saveRecipes(eq(listOf(CAKE_RECIPE_SUMMARY_ENTITY.copy(isFavorite = true))))
+            storage.saveRecipeInfo(eq(CAKE_RECIPE_ENTITY), any(), any(), any())
+        }
+    }
 }

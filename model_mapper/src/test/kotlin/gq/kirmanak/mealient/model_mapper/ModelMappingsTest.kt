@@ -1,5 +1,8 @@
 package gq.kirmanak.mealient.model_mapper
 
+import gq.kirmanak.mealient.datasource.models.GetRecipeSettingsResponse
+import gq.kirmanak.mealient.datasource.models.GetRecipeNutritionResponse
+import gq.kirmanak.mealient.database.recipe.entity.Nutrient
 import com.google.common.truth.Truth.assertThat
 import gq.kirmanak.mealient.database.CAKE_RECIPE_ENTITY
 import gq.kirmanak.mealient.database.CAKE_SUGAR_RECIPE_INGREDIENT_ENTITY
@@ -64,5 +67,16 @@ class ModelMappingsTest : BaseUnitTest() {
     fun `when add recipe info to update request expect correct request`() {
         val actual = subject.toUpdateRequest(PORRIDGE_ADD_RECIPE_INFO)
         assertThat(actual).isEqualTo(PORRIDGE_UPDATE_RECIPE_REQUEST)
+    }
+
+    @Test
+    fun `when nutrition is hidden in settings then it isn't saved`() {
+        val recipe = CAKE_RECIPE_RESPONSE.copy(
+            nutrition = GetRecipeNutritionResponse(calories = "100", fat = " "),
+        )
+        val visible = recipe.copy(settings = GetRecipeSettingsResponse(showNutrition = true))
+        assertThat(subject.toRecipeEntity(recipe).details.nutrition).isEmpty()
+        assertThat(subject.toRecipeEntity(visible).details.nutrition)
+            .containsExactly(Nutrient.CALORIES, "100")
     }
 }

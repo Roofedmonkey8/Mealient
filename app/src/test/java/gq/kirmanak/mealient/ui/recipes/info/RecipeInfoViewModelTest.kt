@@ -53,6 +53,7 @@ class RecipeInfoViewModelTest : BaseUnitTest() {
             title = FULL_CAKE_INFO_ENTITY.recipeSummaryEntity.name,
             description = FULL_CAKE_INFO_ENTITY.recipeSummaryEntity.description,
             imageUrl = "imageUrl",
+            recipeYield = FULL_CAKE_INFO_ENTITY.recipeEntity.recipeYield,
         )
         val actual = createSubject().uiState.first()
         assertThat(actual).isEqualTo(expected)

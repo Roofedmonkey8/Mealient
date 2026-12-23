@@ -12,6 +12,11 @@ interface RecipeRepo {
 
     suspend fun refreshRecipeInfo(recipeSlug: String): Result<Unit>
 
+    /**
+     * Downloads the recipe even if it isn't in the local list yet. Returns recipe id.
+     */
+    suspend fun fetchRecipe(recipeSlug: String): Result<String>
+
     suspend fun loadRecipeInfo(recipeId: String): RecipeWithSummaryAndIngredientsAndInstructions?
 
     fun updateNameQuery(name: String?)

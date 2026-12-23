@@ -3,9 +3,11 @@ package gq.kirmanak.mealient.ui.activity
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.DrawerState
@@ -27,6 +29,7 @@ import gq.kirmanak.mealient.ui.NavGraphs
 import gq.kirmanak.mealient.ui.components.DrawerItem
 import gq.kirmanak.mealient.ui.destinations.AddRecipeScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
+import gq.kirmanak.mealient.ui.destinations.MealPlanScreenDestination
 import gq.kirmanak.mealient.ui.destinations.RecipesListDestination
 import kotlinx.coroutines.launch
 
@@ -80,6 +83,16 @@ internal fun createDrawerItems(
             nameRes = R.string.menu_navigation_drawer_recipes_list,
             icon = Icons.Default.List,
             direction = RecipesListDestination,
+        ),
+        createNavigationItem(
+            nameRes = R.string.menu_navigation_drawer_browse,
+            icon = Icons.Default.MenuBook,
+            direction = NavGraphs.browse,
+        ),
+        createNavigationItem(
+            nameRes = R.string.menu_navigation_drawer_meal_plan,
+            icon = Icons.Default.CalendarMonth,
+            direction = MealPlanScreenDestination,
         ),
         createNavigationItem(
             nameRes = R.string.menu_navigation_drawer_add_recipe,

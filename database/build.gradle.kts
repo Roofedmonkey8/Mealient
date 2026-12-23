@@ -1,6 +1,7 @@
 plugins {
     id("gq.kirmanak.mealient.library")
     id("dagger.hilt.android.plugin")
+    id("org.jetbrains.kotlin.plugin.serialization")
     alias(libs.plugins.ksp)
 }
 
@@ -26,6 +27,8 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
 
     api(libs.jetbrains.kotlinx.datetime)
+
+    implementation(libs.jetbrains.kotlinx.serialization)
 
     implementation(libs.jetbrains.kotlinx.coroutinesAndroid)
     testImplementation(libs.jetbrains.kotlinx.coroutinesTest)

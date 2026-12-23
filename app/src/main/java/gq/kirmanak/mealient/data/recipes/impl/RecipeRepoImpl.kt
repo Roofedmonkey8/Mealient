@@ -9,6 +9,7 @@ import gq.kirmanak.mealient.database.recipe.RecipeStorage
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientToInstructionEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeWithSummaryAndIngredientsAndInstructions
+import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.runCatchingExceptCancel
 import gq.kirmanak.mealient.logging.Logger
 import gq.kirmanak.mealient.model_mapper.ModelMapper
@@ -46,33 +47,50 @@ class RecipeRepoImpl @Inject constructor(
     override suspend fun refreshRecipeInfo(recipeSlug: String): Result<Unit> {
         logger.v { "refreshRecipeInfo() called with: recipeSlug = $recipeSlug" }
         return runCatchingExceptCancel {
-            val recipe = dataSource.requestRecipe(recipeSlug)
-            val entity = modelMapper.toRecipeEntity(recipe)
-            val ingredients = recipe.ingredients.map {
-                modelMapper.toRecipeIngredientEntity(it, entity.remoteId)
-            }
-            val instructions = recipe.instructions.map {
-                modelMapper.toRecipeInstructionEntity(it, entity.remoteId)
-            }
-            // The server keeps references to ingredients which were removed from the recipe.
-            // Saving them would violate the foreign key constraint.
-            val ingredientIds = ingredients.map { it.id }.toSet()
-            val ingredientToInstruction = recipe.instructions.flatMap { instruction ->
-                instruction.ingredientReferences
-                    .mapNotNull { it.referenceId }
-                    .filter { it in ingredientIds }
-                    .map { ingredientId ->
-                        RecipeIngredientToInstructionEntity(
-                            recipeId = entity.remoteId,
-                            ingredientId = ingredientId,
-                            instructionId = instruction.id,
-                        )
-                    }
-            }
-            storage.saveRecipeInfo(entity, ingredients, instructions, ingredientToInstruction)
+            saveRecipeInfo(dataSource.requestRecipe(recipeSlug))
         }.onFailure {
             logger.e(it) { "loadRecipeInfo: can't update full recipe info" }
         }
+    }
+
+    override suspend fun fetchRecipe(recipeSlug: String): Result<String> {
+        logger.v { "fetchRecipe() called with: recipeSlug = $recipeSlug" }
+        return runCatchingExceptCancel {
+            val recipe = dataSource.requestRecipe(recipeSlug)
+            val isFavorite = dataSource.getFavoriteRecipeIds().contains(recipe.remoteId)
+            storage.saveRecipes(listOf(modelMapper.toRecipeSummaryEntity(recipe, isFavorite)))
+            saveRecipeInfo(recipe)
+            pagingSourceFactory.invalidate()
+            recipe.remoteId
+        }.onFailure {
+            logger.e(it) { "fetchRecipe: can't fetch the recipe" }
+        }
+    }
+
+    private suspend fun saveRecipeInfo(recipe: GetRecipeResponse) {
+        val entity = modelMapper.toRecipeEntity(recipe)
+        val ingredients = recipe.ingredients.map {
+            modelMapper.toRecipeIngredientEntity(it, entity.remoteId)
+        }
+        val instructions = recipe.instructions.map {
+            modelMapper.toRecipeInstructionEntity(it, entity.remoteId)
+        }
+        // The server keeps references to ingredients which were removed from the recipe.
+        // Saving them would violate the foreign key constraint.
+        val ingredientIds = ingredients.map { it.id }.toSet()
+        val ingredientToInstruction = recipe.instructions.flatMap { instruction ->
+            instruction.ingredientReferences
+                .mapNotNull { it.referenceId }
+                .filter { it in ingredientIds }
+                .map { ingredientId ->
+                    RecipeIngredientToInstructionEntity(
+                        recipeId = entity.remoteId,
+                        ingredientId = ingredientId,
+                        instructionId = instruction.id,
+                    )
+                }
+        }
+        storage.saveRecipeInfo(entity, ingredients, instructions, ingredientToInstruction)
     }
 
     override suspend fun loadRecipeInfo(recipeId: String): RecipeWithSummaryAndIngredientsAndInstructions? {

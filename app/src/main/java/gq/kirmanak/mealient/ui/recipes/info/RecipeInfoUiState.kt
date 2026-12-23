@@ -1,5 +1,6 @@
 package gq.kirmanak.mealient.ui.recipes.info
 
+import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeInstructionEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
@@ -14,4 +15,6 @@ data class RecipeInfoUiState(
     val description: String? = null,
     val disableAmounts: Boolean = true,
     val imageUrl: String? = null,
+    val recipeYield: String = "",
+    val details: RecipeDetails = RecipeDetails(),
 )

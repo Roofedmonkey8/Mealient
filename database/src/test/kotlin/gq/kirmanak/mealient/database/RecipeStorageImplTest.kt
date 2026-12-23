@@ -1,5 +1,8 @@
 package gq.kirmanak.mealient.database
 
+import gq.kirmanak.mealient.database.recipe.entity.Nutrient
+import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
+import gq.kirmanak.mealient.database.recipe.entity.RecipeNote
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidTest
 import gq.kirmanak.mealient.database.recipe.RecipeDao
@@ -126,5 +129,31 @@ internal class RecipeStorageImplTest : HiltRobolectricTest() {
         val actual = recipeDao.queryFullRecipeInfo("1")?.recipeInstructions
         val expected = listOf(MIX_CAKE_RECIPE_INSTRUCTION_ENTITY)
         assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun `when saveRecipeInfo with details then they are restored`() = runTest {
+        val details = RecipeDetails(
+            servings = 2.5,
+            tags = listOf("Vegan"),
+            notes = listOf(RecipeNote("Title", "Text")),
+            nutrition = mapOf(Nutrient.FAT to "3"),
+        )
+        subject.saveRecipes(listOf(CAKE_RECIPE_SUMMARY_ENTITY))
+        subject.saveRecipeInfo(
+            CAKE_RECIPE_ENTITY.copy(details = details),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        )
+        assertThat(subject.queryRecipeInfo("1")?.recipeEntity?.details).isEqualTo(details)
+    }
+
+    @Test
+    fun `when updateFavoriteRecipes then matches by id`() = runTest {
+        subject.saveRecipes(TEST_RECIPE_SUMMARY_ENTITIES)
+        subject.updateFavoriteRecipes(listOf("2"))
+        val favorites = recipeDao.queryAllRecipes().filter { it.isFavorite }.map { it.slug }
+        assertThat(favorites).containsExactly("porridge")
     }
 }

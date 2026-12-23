@@ -1,8 +1,11 @@
 package gq.kirmanak.mealient.model_mapper
 
+import gq.kirmanak.mealient.database.recipe.entity.Nutrient
+import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
 import gq.kirmanak.mealient.database.recipe.entity.RecipeEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeInstructionEntity
+import gq.kirmanak.mealient.database.recipe.entity.RecipeNote
 import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
 import gq.kirmanak.mealient.datasource.models.AddRecipeInfo
 import gq.kirmanak.mealient.datasource.models.AddRecipeIngredient
@@ -14,6 +17,7 @@ import gq.kirmanak.mealient.datasource.models.AddRecipeSettingsInfo
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.GetRecipeIngredientResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeInstructionResponse
+import gq.kirmanak.mealient.datasource.models.GetRecipeNutritionResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeSummaryResponse
 import gq.kirmanak.mealient.datasource.models.UpdateRecipeRequest
@@ -28,7 +32,55 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
     override fun toRecipeEntity(getRecipeResponse: GetRecipeResponse) = RecipeEntity(
         remoteId = getRecipeResponse.remoteId,
         recipeYield = getRecipeResponse.recipeYield,
-        disableAmounts = false // getRecipeResponse.settings?.disableAmount ?: true,
+        disableAmounts = false, // removed from the API
+        details = toRecipeDetails(getRecipeResponse),
+    )
+
+    private fun toRecipeDetails(recipe: GetRecipeResponse) = RecipeDetails(
+        servings = recipe.recipeServings,
+        yieldQuantity = recipe.recipeYieldQuantity,
+        totalTime = recipe.totalTime,
+        prepTime = recipe.prepTime,
+        performTime = recipe.performTime,
+        originalUrl = recipe.originalUrl,
+        categories = recipe.categories.map { it.name },
+        tags = recipe.tags.map { it.name },
+        tools = recipe.tools.map { it.name },
+        notes = recipe.notes.map { RecipeNote(title = it.title, text = it.text) },
+        nutrition = recipe.nutrition
+            ?.takeIf { recipe.settings?.showNutrition == true }
+            ?.let { toNutrition(it) }
+            .orEmpty(),
+        areCommentsEnabled = recipe.settings?.disableComments == false,
+    )
+
+    private fun toNutrition(nutrition: GetRecipeNutritionResponse): Map<Nutrient, String> = listOf(
+        Nutrient.CALORIES to nutrition.calories,
+        Nutrient.CARBOHYDRATES to nutrition.carbohydrates,
+        Nutrient.CHOLESTEROL to nutrition.cholesterol,
+        Nutrient.FAT to nutrition.fat,
+        Nutrient.FIBER to nutrition.fiber,
+        Nutrient.PROTEIN to nutrition.protein,
+        Nutrient.SATURATED_FAT to nutrition.saturatedFat,
+        Nutrient.SODIUM to nutrition.sodium,
+        Nutrient.SUGAR to nutrition.sugar,
+        Nutrient.TRANS_FAT to nutrition.transFat,
+        Nutrient.UNSATURATED_FAT to nutrition.unsaturatedFat,
+    ).mapNotNull { (nutrient, value) ->
+        value?.takeUnless { it.isBlank() }?.let { nutrient to it }
+    }.toMap()
+
+    override fun toRecipeSummaryEntity(
+        recipe: GetRecipeResponse,
+        isFavorite: Boolean,
+    ) = RecipeSummaryEntity(
+        remoteId = recipe.remoteId,
+        name = recipe.name,
+        slug = recipe.slug,
+        description = recipe.description,
+        dateAdded = recipe.dateAdded ?: LocalDate.fromEpochDays(0),
+        imageId = recipe.remoteId,
+        isFavorite = isFavorite,
     )
 
     override fun toRecipeIngredientEntity(

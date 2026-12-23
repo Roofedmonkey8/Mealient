@@ -1,5 +1,6 @@
 package gq.kirmanak.mealient.datasource.models
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,12 +12,13 @@ data class GetRecipeResponse(
     @SerialName("recipeIngredient") val ingredients: List<GetRecipeIngredientResponse> = emptyList(),
     @SerialName("recipeInstructions") val instructions: List<GetRecipeInstructionResponse> = emptyList(),
     @SerialName("slug") val slug: String = "",
+    @SerialName("description") val description: String = "",
+    @SerialName("dateAdded") val dateAdded: LocalDate? = null,
     @SerialName("recipeServings") val recipeServings: Double = 0.0,
     @SerialName("recipeYieldQuantity") val recipeYieldQuantity: Double = 0.0,
     @SerialName("totalTime") val totalTime: String? = null,
     @SerialName("prepTime") val prepTime: String? = null,
     @SerialName("performTime") val performTime: String? = null,
-    @SerialName("rating") val rating: Double? = null,
     @SerialName("orgURL") val originalUrl: String? = null,
     @SerialName("recipeCategory") val categories: List<GetOrganizerResponse> = emptyList(),
     @SerialName("tags") val tags: List<GetOrganizerResponse> = emptyList(),

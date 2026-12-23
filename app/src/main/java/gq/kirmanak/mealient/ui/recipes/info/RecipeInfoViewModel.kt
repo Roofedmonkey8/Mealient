@@ -43,6 +43,8 @@ internal class RecipeInfoViewModel @Inject constructor(
                 title = entity.recipeSummaryEntity.name,
                 description = entity.recipeSummaryEntity.description,
                 imageUrl = imageUrl,
+                recipeYield = entity.recipeEntity.recipeYield,
+                details = entity.recipeEntity.details,
             )
         } ?: RecipeInfoUiState()
         emit(state)

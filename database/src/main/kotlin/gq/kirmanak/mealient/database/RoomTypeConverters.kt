@@ -1,7 +1,9 @@
 package gq.kirmanak.mealient.database
 
 import androidx.room.TypeConverter
+import gq.kirmanak.mealient.database.recipe.entity.RecipeDetails
 import kotlinx.datetime.*
+import kotlinx.serialization.json.Json
 
 object RoomTypeConverters {
     @TypeConverter
@@ -19,4 +21,14 @@ object RoomTypeConverters {
     @TypeConverter
     fun timestampToLocalDate(timestamp: Long) =
         timestampToLocalDateTime(timestamp).date
+
+    @TypeConverter
+    fun recipeDetailsToJson(details: RecipeDetails): String =
+        json.encodeToString(RecipeDetails.serializer(), details)
+
+    @TypeConverter
+    fun jsonToRecipeDetails(value: String): RecipeDetails =
+        json.decodeFromString(RecipeDetails.serializer(), value)
+
+    private val json = Json { ignoreUnknownKeys = true }
 }
